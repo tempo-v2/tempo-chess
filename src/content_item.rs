@@ -1,6 +1,6 @@
 //! ContentItem and its usage scenarios.
 
-use crate::{ChessDefinition, ContentStatus, RepertoireLesson};
+use crate::{ChessDefinition, ContentStatus, LearnerColor, RepertoireLesson};
 use serde::{Deserialize, Serialize};
 use tempo_study::Exercise;
 use tempo_types::{ContentVersion, TargetId};
@@ -38,9 +38,9 @@ pub struct ContentItem {
     /// Used only to carry related-game attribution across this exact version change.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub payoff_origin_version: Option<ContentVersion>,
-    /// Verified setup and finishing moves for generated Study clues.
+    /// Retained payoff evidence from the predecessor runtime.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub verified_tactic: Vec<crate::PayoffMotif>,
+    pub verified_tactic: Vec<PayoffMotif>,
     /// An archived game capture verified against this exact definition.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub game_capture: Option<GameCapture>,
@@ -50,6 +50,49 @@ pub struct ContentItem {
     /// PGN context for explicit teaching. Keep it out of blind test views.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub lesson: Option<RepertoireLesson>,
+}
+
+/// The serialized payoff evidence on retained generated content.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct PayoffMotif {
+    pub setup: usize,
+    pub finish: usize,
+    pub motif: Motif,
+    pub attackers: Vec<BoardSubject>,
+    pub targets: Vec<BoardSubject>,
+    pub material_gain: i32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Motif {
+    HangingMaterial,
+    Fork,
+    Pin,
+    Skewer,
+    DiscoveredAttack,
+    DiscoveredCheck,
+    MateInOne,
+    MateInTwo,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BoardSubject {
+    pub square: String,
+    pub role: PieceRole,
+    pub color: LearnerColor,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+#[repr(u8)]
+pub enum PieceRole {
+    Pawn = 0,
+    Knight = 1,
+    Bishop = 2,
+    Rook = 3,
+    Queen = 4,
+    King = 5,
 }
 
 /// An authoritative capture record whose board and line match the tactic.
@@ -82,6 +125,20 @@ impl ContentItem {
 mod tests {
     use super::*;
     use crate::{demo_catalog, plan_import};
+
+    #[test]
+    fn retired_detector_evidence_round_trips_as_content_metadata() {
+        let catalog = demo_catalog();
+        let mut stored = serde_json::to_value(&catalog.items[&TargetId::from("t1")]).unwrap();
+        stored["verified_tactic"] = serde_json::json!([{
+            "setup": 0, "finish": 2, "motif": "fork",
+            "attackers": [{"square": "e5", "role": "knight", "color": "white"}],
+            "targets": [{"square": "f7", "role": "rook", "color": "black"}],
+            "material_gain": 5
+        }]);
+        let item: ContentItem = serde_json::from_value(stored.clone()).unwrap();
+        assert_eq!(serde_json::to_value(item).unwrap(), stored);
+    }
 
     #[test]
     fn tactic_metadata_legacy_item_keeps_missing_membership_distinct_from_empty() {
