@@ -38,43 +38,6 @@ pub use authored_repertoire::{
     AuthoredRepertoire, CoverageLine, CoverageStart, DepartureKind, GapDraft, LearnerResponse,
     OpponentGap, RepertoireAdherence, legal_model_moves, legal_successors,
 };
-mod game_detector;
-mod hanging_capture;
-mod hanging_material;
-mod personal_tactics;
-mod tactic_explanation;
-mod tactic_payoff;
-pub use tactic_payoff::ambiguous_hanging_material;
-pub use tactic_payoff::{PayoffMotif, TacticalPayoff, recognizable_payoff, tactical_payoff};
-mod tactical_evaluation;
-mod tactical_puzzle;
-pub use game_detector::{
-    BoardSubject, DetectedMoment, DetectionControl, DetectionOutcome, DetectionStop,
-    DetectionValidationError, DetectorDescriptor, DetectorIdentity, GameDetectionInput,
-    GameDetector, PieceRole, PositionFinding, PositionPass, TacticalEvidenceFormat,
-    ValidatedMoment, scan_position, validate_detected_moments,
-};
-pub use hanging_material::{
-    CaptureQuality, HangingCapture, HangingCaptureAssessment, HangingMaterialConfig,
-    HangingMaterialDetector, TacticalAssessment, TacticalKind, TacticalOutcome,
-    TacticalPuzzleSolution, hanging_captures,
-};
-pub use personal_tactics::{
-    Motif, MotifCandidate, PersonalPuzzle, PersonalPuzzleKind, PersonalTacticsDetector,
-    PersonalTacticsEvidence, TacticRecognition, recognition_roots, recognize_game_tactics,
-};
-pub use tactic_explanation::{
-    TacticExplanation, explain_issued_tactic, explain_tactic_decision, explain_tactic_move,
-};
-pub use tactical_evaluation::{
-    EvaluationFailure, EvaluationProvenance, EvaluationScore, EvaluationStatus, RootEvaluation,
-    RootScore, ScoreBound, TacticalEvaluationRequest, TacticalEvaluator,
-};
-pub use tactical_puzzle::{
-    GameTacticQualification, GeneratedTacticExtension, GeneratedTacticalPuzzle,
-    QualifiedTacticalPuzzle, TacticalPuzzlePlan, game_generated_definition, plan_personal_puzzle,
-    plan_tactical_puzzle, prepare_personal_puzzle, prepare_tactical_puzzle, requalify_game_tactic,
-};
 mod played_game_timeline;
 pub use played_game_timeline::{PlayedGameTimeline, PositionOccurrence};
 mod played_opening;
@@ -133,7 +96,7 @@ pub use chess_state::ChessState;
 pub use compile_repertoire::compile_repertoire;
 pub use compile_tactics::compile_tactics;
 pub use content_change::ContentChange;
-pub use content_item::{ContentItem, GameCapture};
+pub use content_item::{BoardSubject, ContentItem, GameCapture, Motif, PayoffMotif, PieceRole};
 pub use content_kind::ContentKind;
 pub use content_parser::ContentParser;
 pub use content_plan::ContentPlan;
